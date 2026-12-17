@@ -19,10 +19,22 @@
 #' indicating if the new node should be before or after `.x`.
 #' @param ... If named attributes or namespaces to set on the node, if unnamed
 #' text to assign to the node.
-#' @param .value node to insert.
+#' @param .value An existing XML node to insert, or a character string giving
+#'   the name of a new element. Supply text for a new element as an unnamed
+#'   argument in `...`.
 #' @param free When removing the node also free the memory used for that node.
 #' Note if you use this option you cannot use any existing objects pointing to
 #' the node or its children, it is likely to crash R or return garbage.
+#' @examples
+#' catalog <- read_xml("<catalog/>")
+#'
+#' # Create a child from its tag name, text and an attribute.
+#' xml_add_child(catalog, "book", "An example title", id = "b1")
+#'
+#' # Add an existing node from a different document.
+#' book <- read_xml('<book id="b2">Another title</book>')
+#' xml_add_child(catalog, book)
+#' catalog
 #' @export
 xml_replace <- function(.x, .value, ..., .copy = TRUE) {
   UseMethod("xml_replace")

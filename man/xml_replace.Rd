@@ -21,7 +21,9 @@ xml_remove(.x, free = FALSE)
 \arguments{
 \item{.x}{a document, node or nodeset.}
 
-\item{.value}{node to insert.}
+\item{.value}{An existing XML node to insert, or a character string giving
+the name of a new element. Supply text for a new element as an unnamed
+argument in \code{...}.}
 
 \item{...}{If named attributes or namespaces to set on the node, if unnamed
 text to assign to the node.}
@@ -50,4 +52,15 @@ node from the tree.
 }
 \details{
 Care needs to be taken when using \code{xml_remove()},
+}
+\examples{
+catalog <- read_xml("<catalog/>")
+
+# Create a child from its tag name, text and an attribute.
+xml_add_child(catalog, "book", "An example title", id = "b1")
+
+# Add an existing node from a different document.
+book <- read_xml('<book id="b2">Another title</book>')
+xml_add_child(catalog, book)
+catalog
 }
