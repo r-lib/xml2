@@ -157,13 +157,13 @@ extern "C" SEXP doc_write_character(SEXP doc_sxp, SEXP encoding_sxp, SEXP option
 
   xmlSaveDoc(savectx, doc.checked_get());
   if (xmlSaveClose(savectx) == -1) {
-    xmlFree(buffer);
+    xmlBufferFree(buffer);
     Rf_error("Error writing to buffer");
   }
   SEXP out = PROTECT(Rf_allocVector(STRSXP, 1));
   SET_STRING_ELT(out, 0, Xml2String(xmlBufferContent(buffer)).asRString());
 
-  xmlFree(buffer);
+  xmlBufferFree(buffer);
 
   UNPROTECT(1);
 
@@ -232,11 +232,11 @@ extern "C" SEXP node_write_character(SEXP node_sxp, SEXP encoding_sxp, SEXP opti
 
   xmlSaveTree(savectx, node.checked_get());
   if (xmlSaveClose(savectx) == -1) {
-    xmlFree(buffer);
+    xmlBufferFree(buffer);
     Rf_error("Error writing to buffer");
   }
   SEXP out = PROTECT(Rf_ScalarString(Xml2String(xmlBufferContent(buffer)).asRString()));
-  xmlFree(buffer);
+  xmlBufferFree(buffer);
 
   UNPROTECT(1);
   return out;
