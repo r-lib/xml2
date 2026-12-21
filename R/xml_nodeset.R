@@ -31,6 +31,21 @@ as.character.xml_nodeset <- function(x, ...) {
 }
 
 #' @export
+c.xml_nodeset <- function(..., recursive = FALSE, use.names = TRUE) {
+  out <- NextMethod()
+  if (!isFALSE(recursive)) {
+    return(out)
+  }
+
+  nodesets <- vapply(list(...), function(x) {
+    is.null(x) || inherits(x, "xml_nodeset")
+  }, logical(1L))
+  if (all(nodesets)) {
+    out <- xml_nodeset(out, deduplicate = FALSE)
+  }
+  out
+}
+#' @export
 `[.xml_nodeset` <- function(x, i, ...) {
   if (length(x) == 0) {
     return(x)
