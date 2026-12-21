@@ -73,7 +73,21 @@ show_nodes <- function(x, width = getOption("width"), max_n = 20) {
   }
 
   label <- format(paste0("[", seq_len(n), "]"), justify = "right")
-  contents <- vapply(x, as.character, FUN.VALUE = character(1L))
+  if (is.numeric(width) && length(width) == 1L && is.finite(width) &&
+      width >= 0 && width <= 10000) {
+    # Each UTF-8 character takes up to four bytes. Keep one extra character to
+    # tell encode_with_width() when to add an ellipsis.
+    limit <- as.integer(4 * (ceiling(width) + 1))
+    contents <- vapply(x, function(node) {
+      if (identical(class(node), "xml_node")) {
+        .Call(node_write_preview, node$node, limit)
+      } else {
+        as.character(node)
+      }
+    }, FUN.VALUE = character(1L))
+  } else {
+    contents <- vapply(x, as.character, FUN.VALUE = character(1L))
+  }
 
   desc <- encode_with_width(paste(label, contents), width)
 

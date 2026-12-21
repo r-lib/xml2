@@ -57,6 +57,7 @@ extern SEXP node_type(SEXP);
 extern SEXP node_write_character(SEXP, SEXP, SEXP);
 extern SEXP node_write_connection(SEXP, SEXP, SEXP, SEXP);
 extern SEXP node_write_file(SEXP, SEXP, SEXP, SEXP);
+extern SEXP node_write_preview(SEXP, SEXP);
 extern SEXP nodes_duplicated(SEXP);
 extern SEXP ns_lookup(SEXP, SEXP, SEXP);
 extern SEXP ns_lookup_uri(SEXP, SEXP, SEXP);
@@ -121,6 +122,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"node_write_character",      (DL_FUNC) &node_write_character,      3},
     {"node_write_connection",     (DL_FUNC) &node_write_connection,     4},
     {"node_write_file",           (DL_FUNC) &node_write_file,           4},
+    {"node_write_preview",        (DL_FUNC) &node_write_preview,        2},
     {"nodes_duplicated",          (DL_FUNC) &nodes_duplicated,          1},
     {"ns_lookup",                 (DL_FUNC) &ns_lookup,                 3},
     {"ns_lookup_uri",             (DL_FUNC) &ns_lookup_uri,             3},

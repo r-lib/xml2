@@ -1,4 +1,5 @@
 #include <Rinternals.h>
+#include <cstring>
 #include <libxml/tree.h>
 #include <libxml/HTMLtree.h>
 #include <libxml/xmlsave.h>
@@ -92,6 +93,64 @@ int xml_write_callback(SEXP con, const char * buffer, int len) {
     Rf_error("write failed, expected %i, got %zu", len, write_size);
   }
   return write_size;
+}
+
+struct XmlPreviewBuffer {
+  char* content;
+  int length;
+  int capacity;
+};
+
+static int write_xml_preview(void* context, const char* buffer, int length) {
+  XmlPreviewBuffer* preview = static_cast<XmlPreviewBuffer*>(context);
+  int remaining = preview->capacity - preview->length;
+  int copied = length < remaining ? length : remaining;
+  if (copied > 0) {
+    std::memcpy(preview->content + preview->length, buffer, copied);
+    preview->length += copied;
+  }
+  return length;
+}
+
+// [[export]]
+extern "C" SEXP node_write_preview(SEXP node_sxp, SEXP limit_sxp) {
+  BEGIN_CPP
+  if (TYPEOF(limit_sxp) != INTSXP || XLENGTH(limit_sxp) != 1) {
+    Rf_error("Preview byte limit must be a single integer");
+  }
+  const int limit = INTEGER(limit_sxp)[0];
+  // Match the R preview width ceiling including one extra UTF-8 character.
+  const int max_limit = 4 * (10000 + 1);
+  if (limit < 0 || limit > max_limit) {
+    Rf_error("Preview byte limit must be between 0 and %i", max_limit);
+  }
+  XPtrNode node(node_sxp);
+  xmlNodePtr raw_node = node.checked_get();
+  // Collect one extra byte so we can tell if the limit cuts a UTF-8 character.
+  XmlPreviewBuffer preview = {R_alloc(limit + 1, sizeof(char)), 0, limit + 1};
+  xmlSaveCtxtPtr savectx = xmlSaveToIO(
+      write_xml_preview, NULL, &preview, "UTF-8", XML_SAVE_FORMAT);
+  if (savectx == NULL) {
+    Rf_error("Error opening preview buffer");
+  }
+  long result = xmlSaveTree(savectx, raw_node);
+  int closed = xmlSaveClose(savectx);
+  if (result < 0 || closed < 0) {
+    Rf_error("Error writing to preview buffer");
+  }
+
+  int length = preview.length;
+  if (length > limit) {
+    length = limit;
+    while (length > 0 && (preview.content[length] & 0xc0) == 0x80) {
+      --length;
+    }
+  }
+  SEXP text = PROTECT(Rf_mkCharLenCE(preview.content, length, CE_UTF8));
+  SEXP out = Rf_ScalarString(text);
+  UNPROTECT(1);
+  return out;
+  END_CPP
 }
 
 // [[export]]
