@@ -5,6 +5,8 @@
 
 * `read_html()` now defaults to `encoding = "UTF-8"` to prevent double-encoding
   of UTF-8 content on Windows with codepage 65001 (#490).
+* `read_xml()` and `read_html()` use the final URL after redirects when reading
+  a remote document with curl (#453).
 
 # xml2 1.5.2
 
