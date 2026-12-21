@@ -92,3 +92,30 @@ test_that("print method is correct", {
     print(x, width = 14L)
   })
 })
+
+test_that("concatenated nodesets still support XML operations", {
+  doc <- read_xml("<root><ship><name>Alice</name></ship><bill><name>Robert</name></bill></root>")
+  shipping <- xml_find_all(doc, ".//ship")
+  billing <- xml_find_all(doc, ".//bill")
+  empty <- xml_find_all(doc, ".//none")
+
+  both <- c(shipping, billing)
+  expect_s3_class(both, "xml_nodeset")
+  expect_identical(xml_text(xml_find_all(both, "name")), c("Alice", "Robert"))
+  overseas <- xml_children(read_xml("<root><bill><name>Eve</name></bill></root>"))
+  expect_identical(xml_text(xml_find_all(c(shipping, overseas), "name")), c("Alice", "Eve"))
+  expect_identical(c(empty, shipping, NULL), shipping)
+  expect_identical(c(empty, empty), empty)
+  expect_identical(unclass(c(shipping, shipping)), rep(unclass(shipping), 2L))
+  expect_identical(names(c(ship = shipping, bill = billing)), c("ship", "bill"))
+  expect_null(names(c(ship = shipping, bill = billing, use.names = FALSE)))
+})
+
+test_that("recursive and mixed concatenation keeps base behavior", {
+  doc <- read_xml("<root><node>one</node></root>")
+  nodes <- xml_children(doc)
+
+  expect_identical(c(nodes, list(1L)), c(unclass(nodes), list(1L)))
+  expect_identical(c(NULL, nodes), c(NULL, unclass(nodes)))
+  expect_identical(c(nodes, recursive = TRUE), c(unclass(nodes), recursive = TRUE))
+})
