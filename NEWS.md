@@ -1,7 +1,8 @@
 # xml2 1.6.0
 
 * Converting XML documents and nodes to character vectors now releases the
-  libxml2 serialization buffer (#488).
+  libxml2 serialization buffer. The buffer also grows more efficiently with
+  libxml2 versions earlier than 2.14 (#488).
 
 * `xml_add_child()` without `.where` argument is now much faster. The default
   is now `NULL` and still means "append after the last child".

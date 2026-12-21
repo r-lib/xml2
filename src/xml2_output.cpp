@@ -141,6 +141,15 @@ extern "C" SEXP doc_write_connection(SEXP doc_sxp, SEXP connection, SEXP encodin
   END_CPP
 }
 
+static xmlBufferPtr create_character_buffer() {
+  xmlBufferPtr buffer = xmlBufferCreate();
+#if defined(LIBXML_VERSION) && (LIBXML_VERSION < 21400)
+  // Older libxml2 defaults to growing the buffer only to the requested size.
+  xmlBufferSetAllocationScheme(buffer, XML_BUFFER_ALLOC_DOUBLEIT);
+#endif
+  return buffer;
+}
+
 // [[export]]
 extern "C" SEXP doc_write_character(SEXP doc_sxp, SEXP encoding_sxp, SEXP options_sxp) {
   BEGIN_CPP
@@ -148,7 +157,7 @@ extern "C" SEXP doc_write_character(SEXP doc_sxp, SEXP encoding_sxp, SEXP option
   const char* encoding = CHAR(STRING_ELT(encoding_sxp, 0));
   int options = INTEGER(options_sxp)[0];
 
-  xmlBufferPtr buffer = xmlBufferCreate();
+  xmlBufferPtr buffer = create_character_buffer();
 
   xmlSaveCtxtPtr savectx = xmlSaveToBuffer(
       buffer,
@@ -223,7 +232,7 @@ extern "C" SEXP node_write_character(SEXP node_sxp, SEXP encoding_sxp, SEXP opti
   const char* encoding = CHAR(STRING_ELT(encoding_sxp, 0));
   int options = INTEGER(options_sxp)[0];
 
-  xmlBufferPtr buffer = xmlBufferCreate();
+  xmlBufferPtr buffer = create_character_buffer();
 
   xmlSaveCtxtPtr savectx = xmlSaveToBuffer(
       buffer,
