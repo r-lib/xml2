@@ -11,32 +11,27 @@
 \alias{xml_find_one}
 \title{Find nodes that match an xpath expression.}
 \usage{
-xml_find_all(x, xpath, ns = xml_ns(x), ...)
+xml_find_all(x, xpath, ns = xpath_namespaces(x, xpath), ...)
 
-\method{xml_find_all}{xml_nodeset}(x, xpath, ns = xml_ns(x), flatten = TRUE, ...)
+\method{xml_find_all}{xml_nodeset}(x, xpath, ns = xpath_namespaces(x, xpath), flatten = TRUE, ...)
 
-xml_find_first(x, xpath, ns = xml_ns(x))
+xml_find_first(x, xpath, ns = xpath_namespaces(x, xpath))
 
-xml_find_num(x, xpath, ns = xml_ns(x))
+xml_find_num(x, xpath, ns = xpath_namespaces(x, xpath))
 
-xml_find_int(x, xpath, ns = xml_ns(x))
+xml_find_int(x, xpath, ns = xpath_namespaces(x, xpath))
 
-xml_find_chr(x, xpath, ns = xml_ns(x))
+xml_find_chr(x, xpath, ns = xpath_namespaces(x, xpath))
 
-xml_find_lgl(x, xpath, ns = xml_ns(x))
+xml_find_lgl(x, xpath, ns = xpath_namespaces(x, xpath))
 }
 \arguments{
 \item{x}{A document, node, or node set.}
 
 \item{xpath}{A string containing an xpath (1.0) expression.}
 
-\item{ns}{Optionally, a named vector giving prefix-url pairs, as produced
-by \code{\link[=xml_ns]{xml_ns()}}. If provided, all names will be explicitly
-qualified with the ns prefix, i.e. if the element \code{bar} is defined
-in namespace \code{foo}, it will be called \code{foo:bar}. (And
-similarly for attributes). Default namespaces must be given an explicit
-name. The ns is ignored when using \code{\link[=xml_name<-]{xml_name<-()}} and
-\code{\link[=xml_set_name]{xml_set_name()}}.}
+\item{ns}{Optional named vector of namespace prefixes and URLs. When omitted,
+namespaces are inferred with \code{\link[=xml_ns]{xml_ns()}} if the XPath may use a prefix.}
 
 \item{...}{Further arguments passed to or from other methods.}
 

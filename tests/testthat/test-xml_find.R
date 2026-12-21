@@ -35,6 +35,34 @@ test_that("qualified names matches to namespace", {
   expect_length(xml_find_all(x, "//d2:bar", ns), 1)
 })
 
+test_that("XPath skips namespace discovery when the expression has no colon", {
+  x <- read_xml('<root xmlns:p="urn:example"><p:item>3</p:item><item>4</item></root>')
+  nodes <- xml_children(x)
+  local_mocked_bindings(xml_ns = function(x) stop("Unexpected namespace scan"))
+
+  expect_equal(xml_text(xml_find_all(x, "./item")), "4")
+  expect_equal(xml_text(xml_find_first(x, "./item")), "4")
+  expect_equal(xml_find_num(nodes, "number(.)"), c(3, 4))
+  expect_identical(xml_find_int(nodes, "number(.)"), c(3L, 4L))
+  expect_equal(xml_find_chr(nodes, "name(.)"), c("p:item", "item"))
+  expect_equal(xml_find_lgl(nodes, "name(.) = 'item'"), c(FALSE, TRUE))
+  expect_equal(xml_text(xml_find_all(x, "./q:item", ns = c(q = "urn:example"))), "3")
+})
+
+test_that("XPath still infers prefixes when needed", {
+  x <- read_xml('<root xmlns:p="urn:example"><p:item>3</p:item><item>4</item></root>')
+
+  expect_equal(xml_text(xml_find_all(x, "./p:item")), "3")
+  expect_equal(xml_text(xml_find_first(x, "child::p:item")), "3")
+  expect_equal(xml_find_num(xml_children(x), "count(self::p:item)"), c(1, 0))
+  expect_equal(xml_find_chr(x, 'string("left:right")'), "left:right")
+  expect_equal(xml_find_num(x, "count(namespace::p)"), 1)
+
+  default <- read_xml('<root xmlns="urn:default"><item/></root>')
+  expect_length(xml_find_all(default, "./item"), 0)
+  expect_length(xml_find_all(default, "./d1:item"), 1)
+})
+
 test_that("warning if unknown namespace", {
   x <- read_xml("<foo><bar /></foo>")
   maybe_error(
