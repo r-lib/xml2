@@ -1,3 +1,12 @@
+#' Get the libxml2 version
+#'
+#' Reports the version of libxml2 that xml2 was built against. The result can
+#' be compared with another version when behavior differs between libxml2 releases.
+#'
+#' @return A [numeric_version()] of length one.
+#' @export
+#' @examples
+#' libxml2_version()
 libxml2_version <- function() {
   as.numeric_version(.Call(libxml2_version_))
 }

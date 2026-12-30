@@ -1,5 +1,8 @@
 # xml2 1.6.0
 
+* `libxml2_version()` is now exported so downstream packages can check the
+  libxml2 version used to build xml2 (#485).
+
 * `xml_add_child()` without `.where` argument is now much faster. The default
   is now `NULL` and still means "append after the last child".
 
