@@ -130,3 +130,16 @@ test_that("write_xml returns invisibly", {
   expect_null(res$value)
   expect_false(res$visible)
 })
+
+test_that("as.character() preserves serialized documents and nodes", {
+  doc <- read_xml('<root><child id="1">a &amp; b</child></root>')
+  node <- xml_find_first(doc, "./child")
+
+  for (i in seq_len(3)) {
+    expect_identical(
+      as.character(doc, options = "no_declaration"),
+      '<root><child id="1">a &amp; b</child></root>\n'
+    )
+    expect_identical(as.character(node), '<child id="1">a &amp; b</child>')
+  }
+})
