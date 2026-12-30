@@ -205,8 +205,8 @@ xml_remove(x1)
 rm(x1)
 gc()
 #>           used (Mb) gc trigger (Mb) max used (Mb)
-#> Ncells  659668 35.3    1480574 79.1  1349558 72.1
-#> Vcells 1178753  9.0    8388608 64.0  2748209 21.0
+#> Ncells  668206 35.7    1447562 77.4  1443125 77.1
+#> Vcells 1193586  9.2    8388608 64.0  3045504 23.3
 
 x2
 #> {xml_node}
@@ -232,8 +232,8 @@ xml_remove(xml_child(x), free = TRUE)
 rm(bees)
 gc()
 #>           used (Mb) gc trigger (Mb) max used (Mb)
-#> Ncells  659716 35.3    1480574 79.1  1349558 72.1
-#> Vcells 1178972  9.0    8388608 64.0  2748209 21.0
+#> Ncells  668173 35.7    1447562 77.4  1443125 77.1
+#> Vcells 1193670  9.2    8388608 64.0  3045504 23.3
 ```
 
 ### Namespaces

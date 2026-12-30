@@ -2,6 +2,8 @@
 
 ## xml2 1.6.0
 
+CRAN release: 2026-06-22
+
 - [`xml_add_child()`](http://xml2.r-lib.org/reference/xml_replace.md)
   without `.where` argument is now much faster. The default is now
   `NULL` and still means “append after the last child”.

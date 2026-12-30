@@ -49,8 +49,7 @@ read_xml(
   A string can be either a path, a url or literal xml. Urls will be
   converted into connections either using
   [`base::url`](https://rdrr.io/r/base/connections.html) or, if
-  installed,
-  [`curl::curl`](https://jeroen.r-universe.dev/curl/reference/curl.html).
+  installed, [`curl::curl`](https://rdrr.io/pkg/curl/man/curl.html).
   Local paths ending in `.gz`, `.bz2`, `.xz`, `.zip` will be
   automatically uncompressed.
 
@@ -227,17 +226,17 @@ read_xml("<foo><bar /></foo>")
 read_html("<html><title>Hi<title></html>")
 #> {html_document}
 #> <html>
-#> [1] <head>\n<meta http-equiv="Content-Type" content="text/html; char ...
+#> [1] <head>\n<meta charset="UTF-8">\n<title>Hi&lt;title&gt;&lt;/html& ...
 read_html("<html><title>Hi")
 #> {html_document}
 #> <html>
-#> [1] <head>\n<meta http-equiv="Content-Type" content="text/html; char ...
+#> [1] <head>\n<meta charset="UTF-8">\n<title>Hi</title>\n</head>
 
 # From a local path
 read_html(system.file("extdata", "r-project.html", package = "xml2"))
 #> {html_document}
 #> <html lang="en">
-#> [1] <head>\n<meta http-equiv="Content-Type" content="text/html; char ...
+#> [1] <head>\n<meta charset="UTF-8">\n<meta http-equiv="X-UA-Compatibl ...
 #> [2] <body>\n    <div class="container page">\n      <div class="row" ...
 
 if (FALSE) { # \dontrun{
