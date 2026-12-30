@@ -143,3 +143,35 @@ test_that("read_xml from a textConnection", {
   close(con)
   expect_s3_class(x, "xml_document")
 })
+
+test_that("the final URL is used after a curl redirect", {
+  skip_if_not_installed("curl")
+  initial <- "https://example.com/start"
+  final <- "https://example.com/docs/page/"
+  fixture <- tempfile()
+  on.exit(unlink(fixture))
+  writeLines('<html><body><a href="detail.html">Detail</a></body></html>', fixture)
+  local_mocked_bindings(
+    curl = function(url, handle) file(fixture),
+    handle_data = function(handle) list(url = final),
+    .package = "curl"
+  )
+
+  doc <- read_html(initial)
+  href <- xml_attr(xml_find_first(doc, ".//a"), "href")
+  expect_identical(xml_url(doc), final)
+  expect_identical(url_absolute(href, xml_url(doc)), paste0(final, "detail.html"))
+})
+
+test_that("read_html uses the final URL of an httr response", {
+  skip_if_not_installed("httr")
+  final <- "https://example.com/docs/page/"
+  response <- structure(
+    list(url = final, status_code = 200L, content = charToRaw("<html><p>text</p></html>")),
+    class = "response"
+  )
+  expect_identical(xml_url(read_html(response)), final)
+  doc <- read_html(response, base_url = "https://example.com/")
+  expect_identical(xml_url(doc), "https://example.com/")
+  expect_identical(xml_url(read_html(response, base_url = "")), NA_character_)
+})

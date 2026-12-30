@@ -18,12 +18,15 @@
 #' [httr::set_config()] changes the configuration globally,
 #' [httr::with_config()] can be used to change configuration temporarily.
 #'
-#' @param x A string, a connection, or a raw vector.
+#' @param x A string, a connection, a raw vector, or an HTTP response.
 #'
 #'   A string can be either a path, a url or literal xml. Urls will
 #'   be converted into connections either using `base::url` or, if
-#'   installed, `curl::curl`. Local paths ending in `.gz`,
+#'   installed, `curl::curl`. When using `curl`, the final URL after any
+#'   redirects becomes the document's base URL. Local paths ending in `.gz`,
 #'   `.bz2`, `.xz`, `.zip` will be automatically uncompressed.
+#'
+#'   An HTTP response uses its final URL unless `base_url` is supplied.
 #'
 #'   If a connection, the complete connection is read into a raw vector before
 #'   being parsed.
@@ -106,7 +109,8 @@ read_html.response <- function(
   x,
   encoding = "UTF-8",
   options = c("RECOVER", "NOERROR", "NOBLANKS"),
-  ...
+  ...,
+  base_url = x$url %||% ""
 ) {
   check_installed("httr")
 
@@ -114,7 +118,13 @@ read_html.response <- function(
 
   httr::stop_for_status(x)
   content <- httr::content(x, as = "raw")
-  xml2::read_html(content, encoding = encoding, options = options, ...)
+  xml2::read_html(
+    content,
+    encoding = encoding,
+    base_url = base_url,
+    options = options,
+    ...
+  )
 }
 
 #' @export
@@ -138,14 +148,20 @@ read_xml.character <- function(
       options = options
     )
   } else {
-    con <- path_to_connection(x)
+    curl_handle <- if (is_url(x) && is_installed("curl")) curl::new_handle()
+    con <- path_to_connection(x, curl_handle = curl_handle)
     if (inherits(con, "connection")) {
+      # The promise is evaluated after the connection has been read.
       read_xml.connection(
         con,
         encoding = encoding,
         ...,
         as_html = as_html,
-        base_url = x,
+        base_url = if (is.null(curl_handle)) {
+          x
+        } else {
+          curl::handle_data(curl_handle)$url %||% x
+        },
         options = options
       )
     } else {

@@ -40,12 +40,15 @@ read_html(
 )
 }
 \arguments{
-\item{x}{A string, a connection, or a raw vector.
+\item{x}{A string, a connection, a raw vector, or an HTTP response.
 
 A string can be either a path, a url or literal xml. Urls will
 be converted into connections either using \code{base::url} or, if
-installed, \code{curl::curl}. Local paths ending in \code{.gz},
+installed, \code{curl::curl}. When using \code{curl}, the final URL after any
+redirects becomes the document's base URL. Local paths ending in \code{.gz},
 \code{.bz2}, \code{.xz}, \code{.zip} will be automatically uncompressed.
+
+An HTTP response uses its final URL unless \code{base_url} is supplied.
 
 If a connection, the complete connection is read into a raw vector before
 being parsed.}

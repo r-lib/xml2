@@ -1,4 +1,4 @@
-path_to_connection <- function(path, check = c("file", "dir")) {
+path_to_connection <- function(path, check = c("file", "dir"), curl_handle = NULL) {
   check <- match.arg(check)
 
   if (!is.character(path) || length(path) != 1L) {
@@ -7,7 +7,7 @@ path_to_connection <- function(path, check = c("file", "dir")) {
 
   if (is_url(path)) {
     if (is_installed("curl")) {
-      return(curl::curl(path))
+      return(curl::curl(path, handle = curl_handle %||% curl::new_handle()))
     } else {
       return(url(path))
     }
