@@ -49,6 +49,10 @@ jobs:
       - uses: r-lib/setup-rig@v1
         with:
           r-version: ${{ matrix.config.r }}
+
+      - run: rig add rtools
+        if: runner.os == 'windows'
+
       - run: rig pkg install --no-install-self --dev . rcmdcheck
 
       - uses: r-lib/actions/check-r-package@v2
