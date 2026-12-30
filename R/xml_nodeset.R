@@ -1,5 +1,10 @@
+empty_nodeset <- structure(list(), class = "xml_nodeset")
+
 xml_nodeset <- function(nodes = list(), deduplicate = TRUE) {
-  if (isTRUE(deduplicate)) {
+  if (length(nodes) == 0L && is.null(names(nodes))) {
+    return(empty_nodeset)
+  }
+  if (length(nodes) > 1L && isTRUE(deduplicate)) {
     nodes <- nodes[!.Call(nodes_duplicated, nodes)]
   }
   class(nodes) <- "xml_nodeset"
@@ -11,6 +16,9 @@ xml_nodeset <- function(nodes = list(), deduplicate = TRUE) {
 #' @noRd
 make_nodeset <- function(nodes, doc) {
   nodes <- unlist(nodes, recursive = FALSE)
+  if (length(nodes) == 0L) {
+    return(empty_nodeset)
+  }
 
   xml_nodeset(lapply(nodes, xml_node, doc = doc))
 }

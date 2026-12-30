@@ -2,13 +2,13 @@ nodeset_apply <- function(x, fun, ...) UseMethod("nodeset_apply")
 
 #' @export
 nodeset_apply.xml_missing <- function(x, fun, ...) {
-  xml_nodeset()
+  empty_nodeset
 }
 
 #' @export
 nodeset_apply.xml_nodeset <- function(x, fun, ...) {
-  if (length(x) == 0) {
-    return(xml_nodeset())
+  if (length(x) == 0L) {
+    return(empty_nodeset)
   }
 
   is_missing <- is.na(x)
@@ -33,6 +33,6 @@ nodeset_apply.xml_document <- function(x, fun, ...) {
   if (inherits(x, "xml_node")) {
     NextMethod()
   } else {
-    xml_nodeset()
+    empty_nodeset
   }
 }

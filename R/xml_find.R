@@ -80,7 +80,7 @@ xml_find_all <- function(x, xpath, ns = xml_ns(x), ...) {
 
 #' @export
 xml_find_all.xml_missing <- function(x, xpath, ns = xml_ns(x), ...) {
-  xml_nodeset()
+  empty_nodeset
 }
 
 #' @export
@@ -100,8 +100,8 @@ xml_find_all.xml_nodeset <- function(
   flatten = TRUE,
   ...
 ) {
-  if (length(x) == 0) {
-    return(xml_nodeset())
+  if (length(x) == 0L) {
+    return(empty_nodeset)
   }
 
   res <- lapply(x, function(x) {
@@ -139,8 +139,8 @@ xml_find_first.xml_node <- function(x, xpath, ns = xml_ns(x)) {
 
 #' @export
 xml_find_first.xml_nodeset <- function(x, xpath, ns = xml_ns(x)) {
-  if (length(x) == 0) {
-    return(xml_nodeset())
+  if (length(x) == 0L) {
+    return(empty_nodeset)
   }
 
   xml_nodeset(
