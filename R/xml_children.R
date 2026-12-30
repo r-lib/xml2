@@ -93,6 +93,9 @@ xml_parent.xml_node <- function(x) {
 
 #' @export
 xml_parent.xml_nodeset <- function(x) {
+  if (length(x) == 0L) {
+    return(empty_nodeset)
+  }
   nodeset_apply(x, function(x) .Call(node_parent, x))
 }
 

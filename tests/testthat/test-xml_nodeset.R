@@ -70,6 +70,28 @@ test_that("methods work on empty nodesets", {
   expect_identical(xml_url(empty), character())
 })
 
+test_that("empty and single-node xml_nodeset operations preserve names and deduplication", {
+  x <- read_xml("<root><a/><b/></root>")
+  empty <- xml_find_all(x, "//missing")
+  ns1 <- xml_find_all(x, "//a")
+  names(ns1) <- "a"
+
+  expect_identical(names(ns1[TRUE]), "a")
+  expect_identical(names(ns1[FALSE]), character())
+  expect_identical(length(ns1[FALSE]), 0L)
+
+  named_empty <- ns1[FALSE]
+  expect_identical(xml_find_all(named_empty, "//a"), empty)
+  expect_identical(xml_find_first(named_empty, "//a"), empty)
+  expect_identical(xml_parent(named_empty), empty)
+  expect_identical(xml_children(named_empty), empty)
+  expect_identical(xml_children(ns1), empty)
+  expect_identical(xml_children(xml_new_document()), empty)
+
+  # Deduplication still applies when 2+ nodes are combined
+  expect_length(xml_parent(xml_children(x)), 1L)
+})
+
 test_that("print method is correct", {
   skip_if(getOption("width") < 20L, "Screen too narrow")
 
